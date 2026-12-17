@@ -1,0 +1,11 @@
+{
+  "brandName": "Solo Studio",
+  "tagline": "Full-Band Edge Speech Enhancement",
+  "monogram": "Solo",
+  "logoUrl": "",
+  "seedColor": "#4E3FE0",
+  "themeMode": "light",
+  "supportUrl": "https://asimovsuperintelligence.ai/docs/solo-1",
+  "showModelBadge": true,
+  "modelLabel": "Solo-1 48kHz Engine"
+}

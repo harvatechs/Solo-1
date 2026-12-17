@@ -1,0 +1,46 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "solo1"
+version = "1.0.0"
+description = "Solo-1 by Asimov Super Intelligence: Edge-native full-band speech enhancement and ITU-R BS.1770 mastering."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "Apache-2.0" }
+authors = [
+  { name = "Asimov Super Intelligence" }
+]
+keywords = [
+  "speech-enhancement",
+  "noise-suppression",
+  "dereverberation",
+  "audio",
+  "onnx",
+  "deepfilternet",
+  "solo-1",
+  "asimov-super-intelligence"
+]
+dependencies = [
+  "numpy>=1.24.0",
+  "scipy>=1.10.0",
+  "onnxruntime>=1.16.0",
+  "soundfile>=0.12.0",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=7.4.0",
+]
+
+[project.scripts]
+solo1-enhance = "solo1.cli:main"
+
+[project.urls]
+Homepage = "https://asimovsuperintelligence.ai/models/solo-1"
+Documentation = "https://asimovsuperintelligence.ai/docs/solo-1"
+Repository = "https://asimovsuperintelligence.ai/solo-1"
+
+[tool.setuptools.packages.find]
+where = ["src"]

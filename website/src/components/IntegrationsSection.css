@@ -1,0 +1,108 @@
+.int-section {
+  padding-bottom: var(--section-gap);
+}
+
+.int-deck {
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-hairline);
+  background-color: var(--bg-surface);
+  overflow: hidden;
+  box-shadow: var(--shadow-deck);
+}
+
+.int-tabs {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--border-hairline);
+  background-color: var(--bg-canvas);
+  overflow-x: auto;
+}
+
+.int-tab {
+  flex-shrink: 0;
+  height: 34px;
+  padding-inline: 0.95rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ink-secondary);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background-color var(--dur-fast) var(--ease-snappy),
+    color var(--dur-fast) var(--ease-snappy),
+    border-color var(--dur-fast) var(--ease-snappy);
+}
+
+.int-tab:hover {
+  color: var(--ink-primary);
+  background-color: var(--bg-sunken);
+}
+
+.int-tab.is-selected {
+  background-color: var(--ink-primary);
+  color: #ffffff;
+}
+
+.int-panel {
+  background-color: var(--bg-code);
+  color: var(--ink-on-dark);
+}
+
+.int-panel-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.875rem 1.25rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.int-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.5rem;
+}
+
+.int-runtime {
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--ink-on-dark);
+}
+
+.int-weight {
+  font-size: var(--text-xs);
+  color: var(--ink-on-dark-muted);
+}
+
+.int-copy-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  height: 30px;
+  padding-inline: 0.75rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background-color: rgba(255, 255, 255, 0.06);
+  color: var(--ink-on-dark);
+  font-size: var(--text-xs);
+  cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease-snappy);
+}
+
+.int-copy-btn:hover {
+  background-color: rgba(255, 255, 255, 0.14);
+}
+
+.int-pre {
+  margin: 0;
+  padding: 1.375rem 1.25rem;
+  overflow-x: auto;
+  font-size: 0.8125rem;
+  line-height: 1.65;
+}
