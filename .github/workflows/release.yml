@@ -1,0 +1,140 @@
+name: Release Solo-1 Apps & APK
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag (e.g. v1.0.0)"
+        required: true
+        default: "v1.0.0"
+
+permissions:
+  contents: write
+
+jobs:
+  package-web-app:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+          cache-dependency-path: web-app/frontend/package-lock.json
+
+      - name: Build Web App Frontend
+        working-directory: web-app/frontend
+        run: |
+          npm ci
+          npm run build
+
+      - name: Package White-Label Web App
+        run: |
+          mkdir -p release-artifacts
+          zip -r release-artifacts/solo-1-web-app-source.zip web-app \
+            -x "web-app/frontend/node_modules/*" \
+               "web-app/frontend/dist/*" \
+               "web-app/frontend/*.tsbuildinfo" \
+               "web-app/backend/__pycache__/*" \
+               "web-app/backend/sessions_data/*"
+          zip -r release-artifacts/solo-1-web-app-bundle.zip web-app \
+            -x "web-app/frontend/node_modules/*" \
+               "web-app/frontend/*.tsbuildinfo" \
+               "web-app/backend/__pycache__/*" \
+               "web-app/backend/sessions_data/*"
+
+      - name: Upload Web App Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: web-app-artifacts
+          path: release-artifacts/*.zip
+
+  build-android:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "17"
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Setup Gradle 8.13
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.13"
+
+      - name: Package White-Label Android App Source
+        run: |
+          mkdir -p release-artifacts
+          zip -r release-artifacts/solo-1-android-app-source.zip android-app \
+            -x "android-app/.gradle/*" \
+               "android-app/.kotlin/*" \
+               "android-app/build/*" \
+               "android-app/app/build/*" \
+               "android-app/local.properties"
+
+      - name: Build Debug & Release APKs
+        working-directory: android-app
+        run: gradle assembleDebug assembleRelease
+
+      - name: Stage APKs
+        run: |
+          cp android-app/app/build/outputs/apk/debug/app-debug.apk release-artifacts/solo-1-android-debug.apk
+          cp android-app/app/build/outputs/apk/release/app-release-unsigned.apk release-artifacts/solo-1-android-release-unsigned.apk
+
+      - name: Upload Android Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-artifacts
+          path: release-artifacts/*
+
+  release:
+    needs: [package-web-app, build-android]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download Web App Artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: web-app-artifacts
+          path: artifacts
+
+      - name: Download Android Artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: android-artifacts
+          path: artifacts
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ inputs.tag || github.ref_name }}
+          name: Solo-1 ${{ inputs.tag || github.ref_name }} — White-Label Web App, Android App & APKs
+          generate_release_notes: true
+          body: |
+            ## Solo-1 White-Label Reference Apps & Android APKs
+
+            - **`solo-1-android-debug.apk`**: Ready-to-install debug APK (includes `solo-1-direct.tflite` and `solo-1-organic.tflite` on-device weights).
+            - **`solo-1-android-release-unsigned.apk`**: Release-minified unsigned APK (sign with your own keystore for Play Store / enterprise distribution).
+            - **`solo-1-android-app-source.zip`**: Clean white-label Kotlin + Jetpack Compose Android Studio project.
+            - **`solo-1-web-app-bundle.zip`**: Full-stack White-Label Web App (FastAPI backend + pre-built React/Vite frontend `dist/`).
+            - **`solo-1-web-app-source.zip`**: Clean White-Label Web App source code.
+
+            **Weights & SDK:** [Hugging Face (`harvadeeplabs/Solo-1`)](https://huggingface.co/harvadeeplabs/Solo-1)
+          files: |
+            artifacts/solo-1-android-debug.apk
+            artifacts/solo-1-android-release-unsigned.apk
+            artifacts/solo-1-android-app-source.zip
+            artifacts/solo-1-web-app-bundle.zip
+            artifacts/solo-1-web-app-source.zip
